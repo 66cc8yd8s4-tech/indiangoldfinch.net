@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The European Goldfinch Society — Field Log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #F1E8D0;
+    --paper-dark: #E3D6AE;
+    --ink: #23201B;
+    --ink-soft: #52493A;
+    --gold: #C99A2E;
+    --crimson: #A2352A;
+    --forest: #3F4A34;
+    --rule: rgba(35,32,27,0.25);
+  }
+  *{ box-sizing:border-box; }
+  html,body{ height:100%; margin:0; }
+  body{
+    background: var(--paper);
+    background-image:
+      radial-gradient(ellipse at top left, rgba(255,255,255,0.35), transparent 60%),
+      repeating-linear-gradient(0deg, rgba(35,32,27,0.02) 0px, rgba(35,32,27,0.02) 1px, transparent 1px, transparent 3px);
+    color: var(--ink);
+    font-family: 'Special Elite', monospace;
+    min-height: 100%;
+    padding: 28px 20px 40px;
+  }
+  .masthead{ max-width: 760px; margin: 0 auto 18px; text-align: center; border-bottom: 3px double var(--ink); padding-bottom: 16px; }
+  .masthead .bird{ width:54px; height:54px; margin:0 auto 6px; display:block; }
+  .masthead h1{ font-family: 'IM Fell English', serif; font-style: italic; font-size: 28px; letter-spacing: 1px; margin: 0; }
+  .masthead .sub{ font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--ink-soft); margin-top: 4px; }
+  .masthead .rule2{ margin-top:10px; font-size:10px; letter-spacing:2px; color:var(--crimson); text-transform:uppercase; }
+
+  .wrap{ max-width: 760px; margin: 0 auto; display:flex; flex-direction:column; gap:14px; }
+
+  .setup{
+    display:flex; gap:14px; flex-wrap:wrap; justify-content:center; align-items:flex-end;
+    background: var(--paper-dark); border: 1px solid var(--rule); padding: 12px 14px;
+  }
+  .setup .field{ display:flex; flex-direction:column; gap:3px; }
+  .setup label{ font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--ink-soft); }
+  .setup input{
+    font-family:'Special Elite', monospace; background: var(--paper); border: 1px solid var(--rule);
+    padding: 6px 8px; font-size: 13px; color: var(--ink); width: 170px;
+  }
+  .setup input:focus{ outline:none; border-color: var(--crimson); }
+  .setup button{
+    font-family:'IM Fell English', serif; font-style: italic; font-size: 14px;
+    background: var(--ink); color: var(--paper); border:none; padding: 8px 16px; cursor:pointer;
+  }
+  .setup button:hover{ background: var(--crimson); }
+
+  .log{
+    background: var(--paper-dark); border: 1px solid var(--rule);
+    box-shadow: inset 0 0 30px rgba(35,32,27,0.06);
+    padding: 10px 6px; max-height: 420px; overflow-y: auto;
+  }
+  .empty-log{ text-align:center; padding: 30px 10px; color: var(--ink-soft); font-size: 13px; }
+
+  .entry{ display:flex; gap:10px; align-items:flex-start; padding: 10px 10px; border-bottom: 1px dotted var(--rule); animation: settle .35s ease-out; }
+  .entry:last-child{ border-bottom:none; }
+  @keyframes settle{ from{ opacity:0; transform: translateY(6px); } to{ opacity:1; transform: translateY(0); } }
+
+  .band{ flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--ink);
+    display:flex; align-items:center; justify-content:center; font-size: 10px; font-weight:bold;
+    color: var(--paper); background: var(--forest); }
+  .band.mine{ background: var(--crimson); }
+
+  .entry-body{ flex:1; min-width:0; }
+  .entry-meta{ font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 2px; }
+  .entry-meta .no{ color: var(--gold); }
+  .entry-text{ font-size: 14px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+
+  .composer{ display:flex; gap:8px; align-items:flex-end; border-top: 3px double var(--ink); padding-top: 12px; }
+  .composer .field{ flex:1; display:flex; flex-direction:column; gap:4px; }
+  .composer label{ font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--ink-soft); }
+  .composer textarea{
+    font-family:'Special Elite', monospace; font-size: 14px; background: var(--paper);
+    border: 1px solid var(--rule); padding: 8px 10px; resize: none; min-height: 42px; color: var(--ink);
+  }
+  .composer textarea:focus{ outline:none; border-color: var(--crimson); }
+  .composer button{
+    font-family:'IM Fell English', serif; font-style: italic; font-size: 16px;
+    background: var(--ink); color: var(--paper); border: none; padding: 10px 18px; cursor: pointer;
+  }
+  .composer button:hover{ background: var(--crimson); }
+  .composer button:disabled{ opacity:0.4; cursor:default; }
+
+  .status-line{ text-align:center; font-size: 10px; color: var(--ink-soft); letter-spacing:1px; text-transform:uppercase; }
+  .error-line{ text-align:center; font-size: 11px; color: var(--crimson); display:none; }
+
+  @media (prefers-reduced-motion: reduce){ .entry{ animation:none; } }
+</style>
+</head>
+<body>
+  <div class="masthead">
+    <svg class="bird" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="30" cy="38" rx="16" ry="11" fill="#23201B"/>
+      <ellipse cx="30" cy="38" rx="10" ry="7" fill="#C99A2E"/>
+      <circle cx="46" cy="26" r="9" fill="#23201B"/>
+      <circle cx="49" cy="24" r="1.4" fill="#F1E8D0"/>
+      <path d="M46 20 C42 16, 44 12, 49 10 C 47 15, 48 17, 50 19 Z" fill="#A2352A"/>
+      <path d="M14 36 L2 30 L14 42 Z" fill="#3F4A34"/>
+      <path d="M55 24 L64 20 L58 30 Z" fill="#23201B"/>
+    </svg>
+    <h1>The European Goldfinch Society</h1>
+    <div class="sub">Migratory Correspondence &amp; Field Log</div>
+    <div class="rule2">Works in any browser — tune both devices to the same frequency below</div>
+  </div>
+
+  <div class="wrap">
+    <div class="setup">
+      <div class="field">
+        <label>Observer callsign</label>
+        <input id="gf-name" type="text" maxlength="18" placeholder="e.g. Jane" />
+      </div>
+      <div class="field">
+        <label>Frequency (shared secret)</label>
+        <input id="gf-topic" type="text" maxlength="40" placeholder="e.g. goldfinch-sc0field-88" />
+      </div>
+      <button id="gf-connect">Tune in</button>
+    </div>
+
+    <div class="log" id="gf-log">
+      <div class="empty-log">Enter a frequency above and tune in to begin.</div>
+    </div>
+
+    <div class="composer">
+      <div class="field">
+        <label>Field notes</label>
+        <textarea id="gf-text" maxlength="800" placeholder="Write your entry..." disabled></textarea>
+      </div>
+      <button id="gf-send" disabled>Log entry</button>
+    </div>
+
+    <div class="status-line" id="gf-status">not connected</div>
+    <div class="error-line" id="gf-error"></div>
+  </div>
+
+<script>
+(function(){
+  const logEl = document.getElementById('gf-log');
+  const nameEl = document.getElementById('gf-name');
+  const topicEl = document.getElementById('gf-topic');
+  const connectBtn = document.getElementById('gf-connect');
+  const textEl = document.getElementById('gf-text');
+  const sendBtn = document.getElementById('gf-send');
+  const statusEl = document.getElementById('gf-status');
+  const errorEl = document.getElementById('gf-error');
+
+  let entries = [];
+  let es = null;
+  let currentTopic = null;
+
+  function showError(msg){ errorEl.textContent = msg; errorEl.style.display = 'block'; }
+  function clearError(){ errorEl.style.display = 'none'; errorEl.textContent = ''; }
+
+  function safeTopic(raw){
+    return raw.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '-').slice(0, 60);
+  }
+
+  function initials(name){
+    if(!name) return '??';
+    const parts = name.trim().split(/\s+/);
+    if(parts.length === 1) return parts[0].slice(0,2).toUpperCase();
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+  }
+  function fmtTime(ts){
+    return new Date(ts).toLocaleString(undefined, { month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' });
+  }
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function render(){
+    if(!entries.length){
+      logEl.innerHTML = '<div class="empty-log">No sightings logged yet. Be the first to report in.</div>';
+      return;
+    }
+    const myName = nameEl.value.trim().toLowerCase();
+    logEl.innerHTML = entries.map((e, i) => {
+      const mine = myName && e.name && e.name.toLowerCase() === myName;
+      return `
+        <div class="entry">
+          <div class="band ${mine ? 'mine' : ''}">${initials(e.name)}</div>
+          <div class="entry-body">
+            <div class="entry-meta"><span class="no">Entry No. ${i+1}</span> — ${escapeHtml(e.name || 'Unknown')} — ${fmtTime(e.ts)}</div>
+            <div class="entry-text">${escapeHtml(e.text)}</div>
+          </div>
+        </div>`;
+    }).join('');
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  function addEntry(entry){
+    entries.push(entry);
+    entries.sort((a,b) => a.ts - b.ts);
+    render();
+  }
+
+  function parseMessage(raw){
+    try{
+      const obj = JSON.parse(raw);
+      if(obj && typeof obj.text === 'string'){
+        return { name: obj.name || 'Unknown', text: obj.text, ts: obj.ts || Date.now() };
+      }
+    }catch(e){ /* not our JSON format, fall through */ }
+    return { name: 'Unknown', text: raw, ts: Date.now() };
+  }
+
+  async function loadHistory(topic){
+    const url = `https://ntfy.sh/${encodeURIComponent(topic)}/json?poll=1`;
+    const res = await fetch(url);
+    if(!res.ok) throw new Error('history fetch failed: ' + res.status);
+    const text = await res.text();
+    const lines = text.split('\n').filter(Boolean);
+    entries = [];
+    for(const line of lines){
+      try{
+        const obj = JSON.parse(line);
+        if(obj.event === 'message' && obj.message){
+          entries.push(parseMessage(obj.message));
+        }
+      }catch(e){ /* skip malformed line */ }
+    }
+    render();
+  }
+
+  function connectLive(topic){
+    if(es){ es.close(); es = null; }
+    const url = `https://ntfy.sh/${encodeURIComponent(topic)}/sse`;
+    es = new EventSource(url);
+    es.onopen = () => { statusEl.textContent = `tuned to "${topic}" — live`; };
+    es.onerror = () => { statusEl.textContent = `connection to "${topic}" interrupted — retrying...`; };
+    es.onmessage = (ev) => {
+      try{
+        const obj = JSON.parse(ev.data);
+        if(obj.event === 'message' && obj.message){
+          addEntry(parseMessage(obj.message));
+        }
+      }catch(e){ /* ignore non-json frames like keepalive */ }
+    };
+  }
+
+  async function tuneIn(){
+    clearError();
+    const rawTopic = topicEl.value;
+    const topic = safeTopic(rawTopic);
+    if(!topic){ showError('Enter a frequency (a shared word or phrase) first.'); topicEl.focus(); return; }
+    currentTopic = topic;
+    statusEl.textContent = `tuning to "${topic}"...`;
+    textEl.disabled = true; sendBtn.disabled = true;
+    try{
+      await loadHistory(topic);
+      connectLive(topic);
+      textEl.disabled = false; sendBtn.disabled = false;
+    }catch(e){
+      showError('Could not connect. Check your internet connection and try again.');
+      statusEl.textContent = 'not connected';
+    }
+  }
+
+  async function sendEntry(){
+    clearError();
+    if(!currentTopic){ showError('Tune in to a frequency first.'); return; }
+    const name = nameEl.value.trim();
+    const text = textEl.value.trim();
+    if(!name){ showError('Enter your observer callsign first.'); nameEl.focus(); return; }
+    if(!text){ showError('Write a message before logging it.'); textEl.focus(); return; }
+
+    sendBtn.disabled = true;
+    const payload = JSON.stringify({ name, text, ts: Date.now() });
+    try{
+      const res = await fetch(`https://ntfy.sh/${encodeURIComponent(currentTopic)}`, {
+        method: 'POST',
+        body: payload
+      });
+      if(!res.ok) throw new Error('publish failed: ' + res.status);
+      textEl.value = '';
+      localStorage.setItem('goldfinch-name', name);
+      localStorage.setItem('goldfinch-topic', topicEl.value);
+    }catch(e){
+      showError('Could not send — check your connection and try again.');
+    }
+    sendBtn.disabled = false;
+  }
+
+  connectBtn.addEventListener('click', tuneIn);
+  sendBtn.addEventListener('click', sendEntry);
+  textEl.addEventListener('keydown', (ev) => {
+    if(ev.key === 'Enter' && !ev.shiftKey){ ev.preventDefault(); sendEntry(); }
+  });
+
+  const savedName = localStorage.getItem('goldfinch-name');
+  const savedTopic = localStorage.getItem('goldfinch-topic');
+  if(savedName) nameEl.value = savedName;
+  if(savedTopic){ topicEl.value = savedTopic; tuneIn(); }
+})();
+</script>
+</body>
+</html>
